@@ -14,6 +14,9 @@ const PORT = process.env.PORT || 3002;
 const uri = process.env.MONGO_URL;
 const sessionSecret = process.env.SESSION_SECRET || "dev_session_secret";
 const frontendOrigin = process.env.FRONTEND_ORIGIN || "http://localhost:3001";
+const dashboardOrigin =
+  process.env.DASHBOARD_ORIGIN || "http://localhost:3001";
+const allowedOrigins = [frontendOrigin, dashboardOrigin].filter(Boolean);
 
 const app = express();
 
@@ -26,7 +29,7 @@ const requireAuth = (req, res, next) => {
 
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin) {
+  if (origin && allowedOrigins.includes(origin)) {
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
   }
