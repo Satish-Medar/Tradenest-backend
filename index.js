@@ -74,16 +74,21 @@ passport.deserializeUser(UserModel.deserializeUser());
 ========================= */
 app.post("/register", async (req, res) => {
   try {
-    const { username, password } = req.body;
-    if (!username || !password) {
-      return res.status(400).json({ error: "Username and password required" });
+    const { username, password, name } = req.body;
+    if (!name || !username || !password) {
+      return res
+        .status(400)
+        .json({ error: "Name, username and password required" });
     }
 
-    const user = new UserModel({ username });
+    const user = new UserModel({ username, name });
     const registered = await UserModel.register(user, password);
     req.login(registered, (err) => {
       if (err) return res.status(500).json({ error: "Login failed" });
-      return res.status(201).json({ message: "Registered", user: { username } });
+      return res.status(201).json({
+        message: "Registered",
+        user: { username, name },
+      });
     });
   } catch (err) {
     if (err?.name === "UserExistsError") {
@@ -100,7 +105,10 @@ app.post("/login", (req, res, next) => {
 
     req.login(user, (loginErr) => {
       if (loginErr) return res.status(500).json({ error: "Login failed" });
-      return res.json({ message: "Logged in", user: { username: user.username } });
+      return res.json({
+        message: "Logged in",
+        user: { username: user.username, name: user.name },
+      });
     });
   })(req, res, next);
 });
@@ -112,7 +120,9 @@ app.post("/logout", (req, res) => {
 });
 
 app.get("/me", requireAuth, (req, res) => {
-  return res.json({ user: { username: req.user.username } });
+  return res.json({
+    user: { username: req.user.username, name: req.user.name },
+  });
 });
 
 /* =========================
