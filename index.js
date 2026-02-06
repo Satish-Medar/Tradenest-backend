@@ -20,6 +20,8 @@ const allowedOrigins = [frontendOrigin, dashboardOrigin].filter(Boolean);
 
 const app = express();
 
+app.set("trust proxy", 1);
+
 const requireAuth = (req, res, next) => {
   if (!req.isAuthenticated || !req.isAuthenticated()) {
     return res.status(401).json({ error: "Not authenticated" });
@@ -53,7 +55,11 @@ app.use(
     secret: sessionSecret,
     resave: false,
     saveUninitialized: false,
-    cookie: { httpOnly: true, sameSite: "lax" },
+    cookie: {
+      httpOnly: true,
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
   })
 );
 app.use(passport.initialize());
